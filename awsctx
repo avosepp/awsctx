@@ -37,6 +37,6 @@ function awsctx {
     fi
     OLD_AWS_PROFILE=$aws_profile_swap
     # verify 
-    aws sts get-caller-identity >/dev/null 1>&2 || aws sso login
+    aws sts get-caller-identity >/dev/null 1>&2 || aws sso login --profile $profile
     return 0
 }
