@@ -9,7 +9,7 @@ function awsctx {
         >&2 echo -e "\e[31merror\e[0m: No previous context."
         return 2
       else
-        AWS_PROFILE=$OLD_AWS_PROFILE
+        export AWS_PROFILE=$OLD_AWS_PROFILE
       fi
     else
       # If no selection input in argument, use fzf to check for available profiles.
@@ -33,9 +33,9 @@ function awsctx {
         >&2 echo -e "\e[31merror\e[0m: failed to switch context: no profile exists with the name: \"$profile\""
         return 2
       fi
-      AWS_PROFILE=$profile
+      export AWS_PROFILE=$profile
     fi
-    OLD_AWS_PROFILE=$aws_profile_swap
+    export OLD_AWS_PROFILE=$aws_profile_swap
     # verify 
     aws sts get-caller-identity >/dev/null 1>&2 || aws sso login --profile $profile
     return 0
