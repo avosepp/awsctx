@@ -52,6 +52,15 @@ awsctx --clear
 awsctx -u dev
 export AWS_ACCESS_KEY_ID=K
 awsctx -u --clear
+# Showing the current profile changes nothing, and does not check credentials
+awsctx --current
+stub on sts-fails
+awsctx -
+awsctx --current
+export AWS_ACCESS_KEY_ID=K
+awsctx --current
+stub off sts-fails
+awsctx -u --clear
 # Unknown options
 awsctx --nope
 awsctx -x

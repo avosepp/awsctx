@@ -11,6 +11,7 @@ _awsctx() {
       local -a flags=(
         '-u:Also unset exported AWS credentials'
         '--clear:Stop using a profile'
+        '--current:Show the current profile'
         '--help:Show help'
         '--version:Show the version'
       )

@@ -7,6 +7,8 @@ awsctx \- switch AWS profiles in the current shell
 .RI [ profile " |"
 .BR \- " | " \-\-clear ]
 .br
+.B awsctx \-\-current
+.br
 .B awsctx \-\-help
 .br
 .B awsctx \-\-version
@@ -51,6 +53,10 @@ Stop using a profile, by unsetting
 .B awsctx \-
 goes back to it.
 .TP
+.B \-\-current
+Print the name of the current profile, without checking its credentials.
+If no profile is set, the exit status is 1.
+.TP
 .B \-u
 Also unset
 .BR AWS_ACCESS_KEY_ID ,
@@ -67,7 +73,7 @@ Show the version.
 .SH EXIT STATUS
 .TP
 .B 0
-The profile was switched and its credentials work, or it was cleared.
+The profile was switched and its credentials work, or it was cleared or shown.
 .TP
 .B 2
 The profile was not changed.
