@@ -1,0 +1,7 @@
+#!/bin/sh
+# Stand-in for the AWS CLI, so the demo uses made-up profiles and no real account
+case "$1 $2" in
+  "configure list-profiles") printf '%s\n' dev-admin dev-readonly staging prod-admin prod-readonly sandbox ;;
+  "sts get-caller-identity") ;;
+  *) echo "Unexpected call: aws $*" >&2; exit 1 ;;
+esac
