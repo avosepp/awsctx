@@ -1,0 +1,56 @@
+# Each line runs in every shell, so use only syntax that zsh, bash and fish share
+# Nothing to switch back to yet
+awsctx -
+# By name, with the picker, and back
+awsctx dev
+awsctx
+awsctx -
+# Selecting the current profile keeps the previous one
+awsctx dev
+awsctx -
+# Mistakes leave the profile alone
+awsctx nope
+stub on fzf-cancelled
+awsctx
+stub off fzf-cancelled
+# Unusual names
+awsctx "my profile"
+awsctx a:b
+awsctx -dash
+awsctx '$(touch pwned)'
+awsctx '`touch pwned`'
+# Clearing, and going back afterwards
+awsctx dev
+awsctx --clear
+awsctx --clear
+awsctx -
+# SSO profiles sign in, with either kind of setting
+stub on sts-fails
+awsctx prod
+awsctx dev
+# A failed login fails the command
+stub on login-fails
+awsctx prod
+stub off login-fails
+# Profiles without SSO show the AWS error instead
+awsctx keys
+# Clearing does not check credentials
+awsctx --clear
+stub off sts-fails
+# Exported credentials
+export AWS_ACCESS_KEY_ID=K
+export AWS_SECRET_ACCESS_KEY=S
+export AWS_SESSION_TOKEN=T
+awsctx dev
+awsctx -u nope
+# Signing in cannot help while exported credentials are in the way
+stub on sts-fails
+awsctx prod
+stub off sts-fails
+awsctx --clear
+awsctx -u dev
+export AWS_ACCESS_KEY_ID=K
+awsctx -u --clear
+# Help
+awsctx --help
+awsctx -h

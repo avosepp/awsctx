@@ -1,6 +1,20 @@
-# Usage: awsctx [-u] [profile | -]
-#   -u  unset exported AWS credentials that would override the selected profile
 function awsctx --description 'Switch AWS profiles in the current shell'
+    if contains -- "$argv[1]" -h --help
+        printf '%s\n' \
+            'Switch AWS profiles in the current shell' \
+            '' \
+            'Usage: awsctx [-u] [<profile> | - | --clear]' \
+            '' \
+            '  awsctx            Pick a profile with fzf' \
+            '  awsctx <profile>  Switch to a profile' \
+            '  awsctx -          Switch back to the previous profile' \
+            '  awsctx --clear    Stop using a profile' \
+            '' \
+            'Options:' \
+            '  -u                Also unset exported AWS credentials, which override the profile' \
+            '  -h, --help        Show this help'
+        return 0
+    end
     set -l unset_creds
     if test "$argv[1]" = -u
         set unset_creds 1
@@ -9,7 +23,9 @@ function awsctx --description 'Switch AWS profiles in the current shell'
     set -l profile $argv[1]
     set -l previous $AWS_PROFILE
 
-    if test "$profile" = -
+    if test "$profile" = --clear
+        set profile
+    else if test "$profile" = -
         # Switch back to the previous profile
         if test -z "$OLD_AWS_PROFILE"
             printf '\e[31merror\e[0m: No previous context.\n' >&2
@@ -34,7 +50,11 @@ function awsctx --description 'Switch AWS profiles in the current shell'
         end
     end
 
-    set -gx AWS_PROFILE $profile
+    if test -n "$profile"
+        set -gx AWS_PROFILE $profile
+    else
+        set -eg AWS_PROFILE
+    end
     # Keep the previous profile when the current one is selected again
     if test "$AWS_PROFILE" != "$previous"
         set -gx OLD_AWS_PROFILE $previous
@@ -44,7 +64,7 @@ function awsctx --description 'Switch AWS profiles in the current shell'
     if test -n "$unset_creds"
         set -eg AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
     end
-    if test -n "$AWS_ACCESS_KEY_ID"
+    if test -n "$AWS_ACCESS_KEY_ID" -a -n "$AWS_PROFILE"
         printf '\e[33mwarning\e[0m: AWS_ACCESS_KEY_ID is set and overrides profile "%s". ' "$AWS_PROFILE" >&2
         if set -qU AWS_ACCESS_KEY_ID
             # Saved for every fish session, so leave removing it to the user
@@ -54,6 +74,23 @@ function awsctx --description 'Switch AWS profiles in the current shell'
         end
     end
 
-    # verify, returning non-zero if login fails
-    aws sts get-caller-identity >/dev/null 2>&1; or aws sso login --profile "$AWS_PROFILE"
+    # Nothing to verify after --clear
+    if test -z "$AWS_PROFILE"
+        return 0
+    end
+
+    # verify, returning non-zero if the credentials do not work
+    set -l sts_error (aws sts get-caller-identity 2>&1 >/dev/null)
+    and return 0
+    # Signing in only helps if the profile uses SSO and exported credentials do not override it
+    if test -z "$AWS_ACCESS_KEY_ID"
+        and begin
+            aws configure get sso_session --profile "$AWS_PROFILE" >/dev/null 2>&1
+            or aws configure get sso_start_url --profile "$AWS_PROFILE" >/dev/null 2>&1
+        end
+        aws sso login --profile "$AWS_PROFILE"
+    else
+        printf '%s\n' $sts_error >&2
+        return 1
+    end
 end

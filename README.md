@@ -29,7 +29,7 @@ awsctx -        # and switch back
 ```
 
 - **Quick to switch.** Search your profiles with fzf, or complete their names with <kbd>Tab</kbd>.
-- **Signs you in.** Checks your credentials after each switch, and runs `aws sso login` if they do not work.
+- **Signs you in.** Checks your credentials after each switch, and runs `aws sso login` if an SSO profile needs it.
 - **Catches mistakes.** Rejects unknown profiles, and warns you when exported credentials would override your choice.
 - **Safe to chain.** `awsctx prod && terraform plan` stops if the login fails.
 
@@ -75,7 +75,10 @@ See [Homebrew Shell Completion](https://docs.brew.sh/Shell-Completion). In zsh, 
 | `awsctx` | Pick a profile with fzf |
 | `awsctx <profile>` | Switch to a profile |
 | `awsctx -` | Switch back to the previous profile |
-| `awsctx -u [profile \| -]` | Switch, and unset exported AWS credentials |
+| `awsctx --clear` | Stop using a profile |
+| `awsctx --help` | Show help |
+
+Add `-u` before any of these to also unset exported AWS credentials, such as `awsctx -u prod`.
 
 > [!NOTE]
 > Exported credentials such as `AWS_ACCESS_KEY_ID` take precedence over `AWS_PROFILE`, so you could be using a different account than you expect. `awsctx` warns you when they are set. Use `-u` to unset them.
@@ -87,10 +90,12 @@ flowchart LR
     A["Choose a profile"] --> B["Set AWS_PROFILE"]
     B --> C{"Credentials valid?"}
     C -- yes --> D["Ready"]
-    C -- no --> E["aws sso login"]
-    E -- success --> D
-    E -- failure --> F["Non-zero exit status"]
+    C -- no --> E{"SSO profile?"}
+    E -- yes --> F["aws sso login"]
+    E -- no --> G["Show the AWS error"]
 ```
+
+It asks the AWS CLI for everything, including your profile names and whether a profile uses SSO. It never reads your AWS config files itself. If your credentials still do not work, it returns a non-zero exit status.
 
 `awsctx` is a shell function rather than a program, because a program cannot change the environment of the shell that started it. The switch applies to your current shell and anything you run from it. Other terminals keep their own profile.
 
@@ -147,6 +152,10 @@ curl -fsSL https://raw.githubusercontent.com/avosepp/awsctx/main/fish/completion
 fish loads both files automatically.
 
 </details>
+
+## Development
+
+`tests/run` runs the same scenarios in zsh, bash and fish, and compares the results. It uses a stand-in for the AWS CLI, so it needs no AWS account. After an intended change in behavior, run `tests/run --update` and review the diff.
 
 ## License
 

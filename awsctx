@@ -1,7 +1,21 @@
 # AWS CTX to Change Context, requires fzf to work
-# Usage: awsctx [-u] [profile | -]
-#   -u  unset exported AWS credentials that would override the selected profile
 function awsctx {
+    if [[ $1 = '-h' || $1 = '--help' ]]; then
+      printf '%s\n' \
+        'Switch AWS profiles in the current shell' \
+        '' \
+        'Usage: awsctx [-u] [<profile> | - | --clear]' \
+        '' \
+        '  awsctx            Pick a profile with fzf' \
+        '  awsctx <profile>  Switch to a profile' \
+        '  awsctx -          Switch back to the previous profile' \
+        '  awsctx --clear    Stop using a profile' \
+        '' \
+        'Options:' \
+        '  -u                Also unset exported AWS credentials, which override the profile' \
+        '  -h, --help        Show this help'
+      return 0
+    fi
     local unset_creds=''
     if [[ $1 = '-u' ]]; then
       unset_creds=1
@@ -9,11 +23,13 @@ function awsctx {
     fi
     local profile=$1
     local aws_profile_swap=$AWS_PROFILE
+    if [[ $profile = '--clear' ]]; then
+      unset AWS_PROFILE
     # Support for 'awsctx -' to switch back to previous
-    if [[ $profile = '-' ]]; then
+    elif [[ $profile = '-' ]]; then
       if [[ -z $OLD_AWS_PROFILE ]]; then
         # Handle error when no previous context available.
-        >&2 echo -e "\e[31merror\e[0m: No previous context."
+        >&2 printf '\033[31merror\033[0m: No previous context.\n'
         return 2
       else
         export AWS_PROFILE=$OLD_AWS_PROFILE
@@ -24,19 +40,19 @@ function awsctx {
         # Handle error if user does not have fzf installed. 
         which fzf 2>/dev/null 1>&2;
         if [[ $? -ne 0 ]]; then
-          >&2 echo -e "\e[31merror\e[0m: fzf is not installed. Try 'brew install fzf'"
+          >&2 printf "\033[31merror\033[0m: fzf is not installed. Try 'brew install fzf'\n"
           return 2
         fi
         # Open fzf to search available profiles
         profile=$(aws configure list-profiles | fzf --height=40%)
         if [[ $? -ne 0 ]]; then
-          >&2 echo -e "\e[31merror\e[0m: No selection made"
+          >&2 printf '\033[31merror\033[0m: No selection made\n'
           return 2
         fi
       fi
       # If user provided a profile in argument, check if profile is valid and then configure aws profile
       if ! aws configure list-profiles | grep -F -q -x -- "$profile"; then
-        >&2 echo -e "\e[31merror\e[0m: failed to switch context: no profile exists with the name: \"$profile\""
+        >&2 printf '\033[31merror\033[0m: failed to switch context: no profile exists with the name: "%s"\n' "$profile"
         return 2
       fi
       export AWS_PROFILE=$profile
@@ -49,10 +65,25 @@ function awsctx {
     if [[ -n $AWS_ACCESS_KEY_ID ]]; then
       if [[ -n $unset_creds ]]; then
         unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
-      else
-        >&2 echo -e "\e[33mwarning\e[0m: AWS_ACCESS_KEY_ID is set and overrides profile \"$AWS_PROFILE\". Run 'awsctx -u $AWS_PROFILE' to unset exported credentials."
+      elif [[ -n $AWS_PROFILE ]]; then
+        >&2 printf "\033[33mwarning\033[0m: AWS_ACCESS_KEY_ID is set and overrides profile \"%s\". Run 'awsctx -u %s' to unset exported credentials.\n" "$AWS_PROFILE" "$AWS_PROFILE"
       fi
     fi
-    # verify, returning non-zero if login fails
-    aws sts get-caller-identity >/dev/null 2>&1 || aws sso login --profile "$AWS_PROFILE"
+    # Nothing to verify after --clear
+    if [[ -z $AWS_PROFILE ]]; then
+      return 0
+    fi
+    # verify, returning non-zero if the credentials do not work
+    local sts_error
+    sts_error=$(aws sts get-caller-identity 2>&1 >/dev/null) && return 0
+    # Signing in only helps if the profile uses SSO and exported credentials do not override it
+    if [[ -z $AWS_ACCESS_KEY_ID ]] && {
+      aws configure get sso_session --profile "$AWS_PROFILE" >/dev/null 2>&1 ||
+      aws configure get sso_start_url --profile "$AWS_PROFILE" >/dev/null 2>&1
+    }; then
+      aws sso login --profile "$AWS_PROFILE"
+    else
+      >&2 printf '%s\n' "$sts_error"
+      return 1
+    fi
 }

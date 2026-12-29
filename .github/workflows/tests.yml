@@ -1,0 +1,38 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            install: sudo apt-get update && sudo apt-get install -y zsh fish shellcheck
+            shells: zsh bash fish
+          - os: macos-latest
+            install: brew install fish shellcheck
+            # macOS comes with bash 3.2
+            shells: zsh /bin/bash fish
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install shells
+        run: ${{ matrix.install }}
+      - name: Run scenarios
+        run: tests/run ${{ matrix.shells }}
+      - name: Lint
+        run: |
+          shellcheck -s bash --severity=warning awsctx bash_completion.sh tests/run tests/stubs/*
+          zsh -n _awsctx
+          fish -n fish/functions/awsctx.fish fish/completions/awsctx.fish

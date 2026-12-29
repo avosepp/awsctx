@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stand-in for fzf. Picks 'prod', or acts as if the user pressed Escape
+cat >/dev/null
+[ ! -e "$STUB_STATE/fzf-cancelled" ] || exit 130
+echo prod

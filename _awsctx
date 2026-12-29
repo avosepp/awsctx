@@ -7,6 +7,14 @@ _awsctx() {
     profiles=(${(f)"$(aws configure list-profiles)"})
     profiles=(${profiles//:/\\:})
     _describe 'profile' profiles
+    if [[ $CURRENT -eq 2 ]]; then
+      local -a flags=(
+        '-u:Also unset exported AWS credentials'
+        '--clear:Stop using a profile'
+        '--help:Show help'
+      )
+      _describe -o 'option' flags
+    fi
   fi
 }
 

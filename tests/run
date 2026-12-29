@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Run the scenarios in each shell and compare the results with tests/expected.
+#   tests/run                 zsh, bash and fish
+#   tests/run zsh /bin/bash   only these shells
+#   tests/run --update        rewrite tests/expected, using bash
+set -u
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d) || exit 1
+trap 'rm -rf "$work"' EXIT
+
+unset AWS_PROFILE OLD_AWS_PROFILE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+export PATH="$root/tests/stubs:$PATH" STUB_STATE="$work/state" ROOT="$root"
+export HOME="$work/home" XDG_CONFIG_HOME="$work/home/.config" XDG_DATA_HOME="$work/home/.local/share"
+
+# Print a script that runs every scenario and shows the result of each awsctx call
+build() {
+  if [[ $1 == fish ]]; then
+    echo 'source $ROOT/fish/functions/awsctx.fish'
+    echo 'function report; set -l rc $status; echo "  status=$rc profile=[$AWS_PROFILE] previous=[$OLD_AWS_PROFILE] keys=[$(exported-keys)]"; end'
+  else
+    echo 'source "$ROOT/awsctx"'
+    echo 'report() { local rc=$?; echo "  status=$rc profile=[$AWS_PROFILE] previous=[$OLD_AWS_PROFILE] keys=[$(exported-keys)]"; }'
+  fi
+  while IFS= read -r line; do
+    case "$line" in
+      '' | '#'*) ;;
+      awsctx*) printf 'printf "%%s\\n" %s\n%s\nreport\n' "$(quote "\$ $line")" "$line" ;;
+      *) echo "$line" ;;
+    esac
+  done < "$root/tests/scenarios"
+}
+quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\"'\"'/g")"; }
+
+# Print the names offered for: awsctx <Tab>, awsctx p<Tab>, awsctx -u d<Tab>, awsctx --c<Tab>, awsctx dev <Tab>
+completions() {
+  case "$1" in
+    fish)
+      "$2" -c 'source $ROOT/fish/functions/awsctx.fish; source $ROOT/fish/completions/awsctx.fish
+        for l in "awsctx " "awsctx p" "awsctx -u d" "awsctx --c" "awsctx dev "
+          echo "[$l]"; complete -C "$l" | string replace -r "\t.*" ""
+        end'
+      ;;
+    bash)
+      "$2" -c 'source "$ROOT/bash_completion.sh"
+        t() { COMP_WORDS=("$@"); COMP_CWORD=$(($# - 1)); COMPREPLY=(); _awsctx_completion; echo "[$*]"
+          for r in ${COMPREPLY[@]+"${COMPREPLY[@]}"}; do eval "printf \"%s\\n\" $r"; done; }
+        t awsctx ""; t awsctx p; t awsctx -u d; t awsctx --c; t awsctx dev ""'
+      ;;
+    zsh)
+      # Load it the way compinit does, and match the way zsh would
+      "$2" -f -c 'fpath=($ROOT $fpath); autoload -Uz _awsctx
+        _describe() { [[ $1 == -o ]] && { [[ $PREFIX == -* ]] || return; shift }
+          local -a list=("${(@P)2}"); local item
+          for item in "${list[@]}"; do item=${item//\\:/$'"'\\\\x01'"'}; item=${item%%:*}; item=${item//$'"'\\\\x01'"'/:}
+            [[ $item == "$PREFIX"* ]] && print -r -- "$item"; done }
+        t() { words=("$@"); CURRENT=$#; PREFIX=${@[-1]}; print -r -- "[$*]"; _awsctx }
+        t awsctx ""; t awsctx p; t awsctx -u d; t awsctx --c; t awsctx dev ""'
+      ;;
+  esac
+}
+
+run() {
+  mkdir -p "$work/state" "$work/home" "$work/cwd"
+  cd "$work/cwd" || exit 1
+  local kind args=()
+  kind=$(basename "$1")
+  [[ $kind == zsh ]] && args=(-f)
+  build "$kind" > "$work/script"
+  "$1" ${args[@]+"${args[@]}"} "$work/script" 2>&1 | sed $'s/\x1b\\[[0-9;]*m//g'
+  echo "== completion"
+  completions "$kind" "$1" 2>&1 | LC_ALL=C awk '/^\[/ { n++ } { print n "\t" ($0 ~ /^\[/ ? 0 : 1) "\t" $0 }' | LC_ALL=C sort | cut -f3-
+  echo "== files created by profile names: $(find . -type f | wc -l | tr -d ' ')"
+  cd "$root" && rm -rf "${work:?}"/{state,home,cwd}
+}
+
+if [[ ${1:-} == --update ]]; then
+  run bash > "$root/tests/expected"
+  echo "Updated tests/expected. Review the diff before committing"
+  exit
+fi
+
+[[ $# -gt 0 ]] || set -- zsh bash fish
+failed=0
+for shell in "$@"; do
+  run "$shell" > "$work/actual"
+  if diff -u "$root/tests/expected" "$work/actual"; then echo "ok   $shell"; else echo "FAIL $shell"; failed=1; fi
+done
+exit "$failed"
