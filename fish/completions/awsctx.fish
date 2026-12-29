@@ -1,3 +1,5 @@
 complete -c awsctx -f
-complete -c awsctx -s u -d 'Unset exported AWS credentials'
+complete -c awsctx -s u -d 'Also unset exported AWS credentials'
+complete -c awsctx -l clear -d 'Stop using a profile'
+complete -c awsctx -s h -l help -d 'Show help'
 complete -c awsctx -n 'test (count (string match -v -- -u (commandline -opc))) -eq 1' -a '(aws configure list-profiles)' -d Profile

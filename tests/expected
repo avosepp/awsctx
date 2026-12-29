@@ -1,0 +1,113 @@
+$ awsctx -
+error: No previous context.
+  status=2 profile=[] previous=[] keys=[]
+$ awsctx dev
+  status=0 profile=[dev] previous=[] keys=[]
+$ awsctx
+  status=0 profile=[prod] previous=[dev] keys=[]
+$ awsctx -
+  status=0 profile=[dev] previous=[prod] keys=[]
+$ awsctx dev
+  status=0 profile=[dev] previous=[prod] keys=[]
+$ awsctx -
+  status=0 profile=[prod] previous=[dev] keys=[]
+$ awsctx nope
+error: failed to switch context: no profile exists with the name: "nope"
+  status=2 profile=[prod] previous=[dev] keys=[]
+$ awsctx
+error: No selection made
+  status=2 profile=[prod] previous=[dev] keys=[]
+$ awsctx "my profile"
+  status=0 profile=[my profile] previous=[prod] keys=[]
+$ awsctx a:b
+  status=0 profile=[a:b] previous=[my profile] keys=[]
+$ awsctx -dash
+  status=0 profile=[-dash] previous=[a:b] keys=[]
+$ awsctx '$(touch pwned)'
+  status=0 profile=[$(touch pwned)] previous=[-dash] keys=[]
+$ awsctx '`touch pwned`'
+  status=0 profile=[`touch pwned`] previous=[$(touch pwned)] keys=[]
+$ awsctx dev
+  status=0 profile=[dev] previous=[`touch pwned`] keys=[]
+$ awsctx --clear
+  status=0 profile=[] previous=[dev] keys=[]
+$ awsctx --clear
+  status=0 profile=[] previous=[dev] keys=[]
+$ awsctx -
+  status=0 profile=[dev] previous=[] keys=[]
+$ awsctx prod
+stub: aws sso login --profile prod
+  status=0 profile=[prod] previous=[dev] keys=[]
+$ awsctx dev
+stub: aws sso login --profile dev
+  status=0 profile=[dev] previous=[prod] keys=[]
+$ awsctx prod
+stub: aws sso login --profile prod
+  status=1 profile=[prod] previous=[dev] keys=[]
+$ awsctx keys
+aws: [ERROR]: Stub credentials error
+  status=1 profile=[keys] previous=[prod] keys=[]
+$ awsctx --clear
+  status=0 profile=[] previous=[keys] keys=[]
+$ awsctx dev
+warning: AWS_ACCESS_KEY_ID is set and overrides profile "dev". Run 'awsctx -u dev' to unset exported credentials.
+  status=0 profile=[dev] previous=[] keys=[KST]
+$ awsctx -u nope
+error: failed to switch context: no profile exists with the name: "nope"
+  status=2 profile=[dev] previous=[] keys=[KST]
+$ awsctx prod
+warning: AWS_ACCESS_KEY_ID is set and overrides profile "prod". Run 'awsctx -u prod' to unset exported credentials.
+aws: [ERROR]: Stub credentials error
+  status=1 profile=[prod] previous=[dev] keys=[KST]
+$ awsctx --clear
+  status=0 profile=[] previous=[prod] keys=[KST]
+$ awsctx -u dev
+  status=0 profile=[dev] previous=[] keys=[]
+$ awsctx -u --clear
+  status=0 profile=[] previous=[dev] keys=[]
+$ awsctx --help
+Switch AWS profiles in the current shell
+
+Usage: awsctx [-u] [<profile> | - | --clear]
+
+  awsctx            Pick a profile with fzf
+  awsctx <profile>  Switch to a profile
+  awsctx -          Switch back to the previous profile
+  awsctx --clear    Stop using a profile
+
+Options:
+  -u                Also unset exported AWS credentials, which override the profile
+  -h, --help        Show this help
+  status=0 profile=[] previous=[dev] keys=[]
+$ awsctx -h
+Switch AWS profiles in the current shell
+
+Usage: awsctx [-u] [<profile> | - | --clear]
+
+  awsctx            Pick a profile with fzf
+  awsctx <profile>  Switch to a profile
+  awsctx -          Switch back to the previous profile
+  awsctx --clear    Stop using a profile
+
+Options:
+  -u                Also unset exported AWS credentials, which override the profile
+  -h, --help        Show this help
+  status=0 profile=[] previous=[dev] keys=[]
+== completion
+[awsctx ]
+$(touch pwned)
+-dash
+`touch pwned`
+a:b
+dev
+keys
+my profile
+prod
+[awsctx p]
+prod
+[awsctx -u d]
+dev
+[awsctx --c]
+--clear
+[awsctx dev ]
+== files created by profile names: 0

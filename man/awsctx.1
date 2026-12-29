@@ -1,0 +1,139 @@
+.TH AWSCTX 1 "2026-12-29" "awsctx" "User Commands"
+.SH NAME
+awsctx \- switch AWS profiles in the current shell
+.SH SYNOPSIS
+.B awsctx
+.RB [ \-u ]
+.RI [ profile " |"
+.BR \- " | " \-\-clear ]
+.br
+.B awsctx \-\-help
+.SH DESCRIPTION
+.B awsctx
+sets
+.B AWS_PROFILE
+in the current shell, then checks that the credentials work.
+With no
+.IR profile ,
+it opens
+.BR fzf (1)
+to pick one.
+.PP
+If the check fails and the profile uses SSO,
+.B awsctx
+runs
+.BR "aws sso login" .
+For other profiles, it shows the error from the AWS CLI.
+.PP
+The switch applies to the current shell and the commands started from it.
+Other terminals keep their own profile.
+.PP
+.B awsctx
+is a shell function, so the shell has to load it first.
+See
+.B FILES
+below.
+.SH OPTIONS
+.TP
+.I profile
+Switch to this profile.
+It must be listed by
+.BR "aws configure list\-profiles" .
+.TP
+.B \-
+Switch back to the previous profile.
+.TP
+.B \-\-clear
+Stop using a profile, by unsetting
+.BR AWS_PROFILE .
+.B awsctx \-
+goes back to it.
+.TP
+.B \-u
+Also unset
+.BR AWS_ACCESS_KEY_ID ,
+.B AWS_SECRET_ACCESS_KEY
+and
+.BR AWS_SESSION_TOKEN .
+Put it before the other arguments.
+.TP
+.BR \-h ", " \-\-help
+Show a summary of the options.
+.SH EXIT STATUS
+.TP
+.B 0
+The profile was switched and its credentials work, or it was cleared.
+.TP
+.B 2
+The profile was not changed.
+It does not exist, none was selected, there is no previous profile, or
+.BR fzf (1)
+is not installed.
+.TP
+.B other
+The profile was switched, but its credentials do not work or signing in failed.
+.SH ENVIRONMENT
+.TP
+.B AWS_PROFILE
+The current profile, set by
+.BR awsctx .
+.TP
+.B OLD_AWS_PROFILE
+The previous profile, used by
+.BR "awsctx \-" .
+.TP
+.B AWS_ACCESS_KEY_ID
+If this is set, the AWS CLI uses it instead of the profile.
+.B awsctx
+shows a warning.
+Use
+.B \-u
+to unset it.
+.SH FILES
+Homebrew installs these files.
+Run
+.B brew \-\-prefix
+to see where Homebrew is.
+.TP
+.I <prefix>/opt/awsctx/share/awsctx/awsctx.sh
+The function for zsh and bash.
+Load it with
+.B source
+in
+.I ~/.zshrc
+or
+.IR ~/.bashrc .
+.TP
+.I <prefix>/share/fish/vendor_functions.d/awsctx.fish
+The function for fish, which loads it automatically.
+.SH EXAMPLES
+Pick a profile from a list:
+.PP
+.RS
+awsctx
+.RE
+.PP
+Run a command only if the credentials work:
+.PP
+.RS
+awsctx prod && terraform plan
+.RE
+.PP
+Remove exported credentials and switch back:
+.PP
+.RS
+awsctx \-u \-
+.RE
+.SH NOTES
+In fish, a credential saved with
+.B set \-Ux
+applies to every session, so
+.B \-u
+does not remove it.
+.B awsctx
+prints the command that does.
+.SH SEE ALSO
+.BR aws (1),
+.BR fzf (1)
+.PP
+.I https://github.com/avosepp/awsctx

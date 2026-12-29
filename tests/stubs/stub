@@ -1,0 +1,6 @@
+#!/bin/sh
+# Turn a failure on or off: stub on sts-fails
+case "$1" in
+  on) touch "$STUB_STATE/$2" ;;
+  off) rm -f "$STUB_STATE/$2" ;;
+esac
