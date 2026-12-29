@@ -42,7 +42,10 @@ function awsctx {
       fi
       export AWS_PROFILE=$profile
     fi
-    export OLD_AWS_PROFILE=$aws_profile_swap
+    # Keep the previous profile when the current one is selected again
+    if [[ $AWS_PROFILE != "$aws_profile_swap" ]]; then
+      export OLD_AWS_PROFILE=$aws_profile_swap
+    fi
     # Exported credentials take precedence over AWS_PROFILE
     if [[ -n $AWS_ACCESS_KEY_ID ]]; then
       if [[ -n $unset_creds ]]; then
