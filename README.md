@@ -1,6 +1,68 @@
+<div align="center">
+
 # awsctx
 
-Switch AWS profiles in your current shell. Works in zsh, bash and fish.
+**Switch AWS profiles in your current shell, and sign in only when you need to.**
+
+[![Release](https://img.shields.io/github/v/release/avosepp/awsctx?style=flat-square&color=FF9900)](https://github.com/avosepp/awsctx/releases)
+[![Homebrew](https://img.shields.io/badge/Homebrew-avosepp%2Ftap-FBB040?style=flat-square&logo=homebrew&logoColor=black)](https://github.com/avosepp/homebrew-tap)
+![Shells](https://img.shields.io/badge/shell-zsh_%7C_bash_%7C_fish-4EAA25?style=flat-square)
+[![License](https://img.shields.io/github/license/avosepp/awsctx?style=flat-square&color=blue)](LICENSE)
+
+[Install](#install) ·
+[Usage](#usage) ·
+[How it works](#how-it-works) ·
+[Without Homebrew](#without-homebrew)
+
+</div>
+
+---
+
+```bash
+awsctx          # pick a profile from a list
+awsctx prod     # or go straight to one
+awsctx -        # and switch back
+```
+
+- **Quick to switch.** Search your profiles with fzf, or complete their names with <kbd>Tab</kbd>.
+- **Signs you in.** Checks your credentials after each switch, and runs `aws sso login` if they do not work.
+- **Catches mistakes.** Rejects unknown profiles, and warns you when exported credentials would override your choice.
+- **Safe to chain.** `awsctx prod && terraform plan` stops if the login fails.
+
+## Install
+
+```bash
+brew install avosepp/tap/awsctx
+```
+
+Then load it in your shell:
+
+| Shell | What to add |
+| --- | --- |
+| **zsh** | `source "$(brew --prefix)/opt/awsctx/share/awsctx/awsctx.sh"` in `~/.zshrc` |
+| **bash** | `source "$(brew --prefix)/opt/awsctx/share/awsctx/awsctx.sh"` in `~/.bashrc` |
+| **fish** | Nothing, if you installed fish with Homebrew |
+
+You also need the [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) with at least one profile. Homebrew installs [fzf](https://github.com/junegunn/fzf) for you.
+
+<details>
+<summary><b>fish was not installed with Homebrew</b></summary>
+
+Add this to `~/.config/fish/config.fish`:
+
+```fish
+set -p fish_function_path (brew --prefix)/share/fish/vendor_functions.d
+set -p fish_complete_path (brew --prefix)/share/fish/vendor_completions.d
+```
+
+</details>
+
+<details>
+<summary><b>Tab completion does not work in zsh or bash</b></summary>
+
+See [Homebrew Shell Completion](https://docs.brew.sh/Shell-Completion). In zsh, `brew shellenv` has to run before `compinit` or Oh My Zsh.
+
+</details>
 
 ## Usage
 
@@ -11,41 +73,29 @@ Switch AWS profiles in your current shell. Works in zsh, bash and fish.
 | `awsctx -` | Switch back to the previous profile |
 | `awsctx -u [profile \| -]` | Switch, and unset exported AWS credentials |
 
-`awsctx` sets `AWS_PROFILE`, then checks your credentials. If the check fails, it runs `aws sso login` for that profile. It returns a non-zero status if the login fails, so `awsctx prod && terraform plan` stops there.
+> [!NOTE]
+> Exported credentials such as `AWS_ACCESS_KEY_ID` take precedence over `AWS_PROFILE`, so you could be using a different account than you expect. `awsctx` warns you when they are set. Use `-u` to unset them.
 
-Exported credentials such as `AWS_ACCESS_KEY_ID` take precedence over `AWS_PROFILE`. `awsctx` warns you when they are set. Use `-u` to unset them.
+## How it works
 
-## Requirements
-
-- [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), with at least one profile configured
-- [fzf](https://github.com/junegunn/fzf), for the profile picker
-
-## Install
-
-### Homebrew
-
-```bash
-brew install avosepp/tap/awsctx
+```mermaid
+flowchart LR
+    A["Choose a profile"] --> B["Set AWS_PROFILE"]
+    B --> C{"Credentials valid?"}
+    C -- yes --> D["Ready"]
+    C -- no --> E["aws sso login"]
+    E -- success --> D
+    E -- failure --> F["Non-zero exit status"]
 ```
 
-**zsh and bash:** `awsctx` is a shell function, so your shell has to load it. Add this to `~/.zshrc` or `~/.bashrc`:
+`awsctx` is a shell function rather than a program, because a program cannot change the environment of the shell that started it. The switch applies to your current shell and anything you run from it. Other terminals keep their own profile.
 
-```bash
-source "$(brew --prefix)/opt/awsctx/share/awsctx/awsctx.sh"
-```
+## Without Homebrew
 
-**fish:** nothing to add if you installed fish with Homebrew. Otherwise, add this to `~/.config/fish/config.fish`:
+Install [fzf](https://github.com/junegunn/fzf#installation) and the AWS CLI, then follow the steps for your shell.
 
-```fish
-set -p fish_function_path (brew --prefix)/share/fish/vendor_functions.d
-set -p fish_complete_path (brew --prefix)/share/fish/vendor_completions.d
-```
-
-If tab completion does not work in zsh or bash, see [Homebrew Shell Completion](https://docs.brew.sh/Shell-Completion). In zsh, `brew shellenv` has to run before `compinit` or Oh My Zsh.
-
-### Without Homebrew
-
-#### zsh
+<details>
+<summary><b>zsh</b></summary>
 
 ```zsh
 mkdir -p ~/.zsh/completions
@@ -61,7 +111,10 @@ autoload -Uz compinit && compinit
 source ~/.zsh/awsctx.zsh
 ```
 
-#### bash
+</details>
+
+<details>
+<summary><b>bash</b></summary>
 
 ```bash
 mkdir -p ~/.bash
@@ -76,7 +129,10 @@ source ~/.bash/awsctx.sh
 source ~/.bash/awsctx_completion.sh
 ```
 
-#### fish
+</details>
+
+<details>
+<summary><b>fish</b></summary>
 
 ```fish
 mkdir -p ~/.config/fish/functions ~/.config/fish/completions
@@ -85,6 +141,8 @@ curl -fsSL https://raw.githubusercontent.com/avosepp/awsctx/main/fish/completion
 ```
 
 fish loads both files automatically.
+
+</details>
 
 ## License
 
