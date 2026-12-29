@@ -3,7 +3,9 @@
 _awsctx() {
   if [[ $CURRENT -eq 2 || ( $CURRENT -eq 3 && $words[2] == -u ) ]]; then
     local -a profiles
-    profiles=($(aws configure list-profiles))
+    # One profile per line. '_describe' treats ':' as a separator, so escape it
+    profiles=(${(f)"$(aws configure list-profiles)"})
+    profiles=(${profiles//:/\\:})
     _describe 'profile' profiles
   fi
 }

@@ -35,8 +35,7 @@ function awsctx {
         fi
       fi
       # If user provided a profile in argument, check if profile is valid and then configure aws profile
-      $( aws configure list-profiles | grep -F -q -x "$profile" )
-      if [[ $? -ne 0 ]]; then
+      if ! aws configure list-profiles | grep -F -q -x -- "$profile"; then
         >&2 echo -e "\e[31merror\e[0m: failed to switch context: no profile exists with the name: \"$profile\""
         return 2
       fi
