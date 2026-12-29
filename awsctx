@@ -51,7 +51,8 @@ function awsctx {
         fi
       fi
       # If user provided a profile in argument, check if profile is valid and then configure aws profile
-      if ! aws configure list-profiles | grep -F -q -x -- "$profile"; then
+      # Not a pipe, because grep stops at the first match and the AWS CLI could then fail with a broken pipe
+      if ! grep -F -q -x -- "$profile" <<< "$(aws configure list-profiles)"; then
         >&2 printf '\033[31merror\033[0m: failed to switch context: no profile exists with the name: "%s"\n' "$profile"
         return 2
       fi
