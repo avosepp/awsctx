@@ -2,7 +2,7 @@
 
 # awsctx
 
-**Switch AWS profiles in your current shell, and sign in only when you need to.**
+**A braindead simple AWS Profile Switcher written in shell for zsh, bash, and fish**
 
 [![Release](https://img.shields.io/github/v/release/avosepp/awsctx?style=flat-square&color=FF9900)](https://github.com/avosepp/awsctx/releases)
 [![Homebrew](https://img.shields.io/badge/Homebrew-avosepp%2Ftap-FBB040?style=flat-square&logo=homebrew&logoColor=black)](https://github.com/avosepp/homebrew-tap)
