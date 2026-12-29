@@ -77,8 +77,9 @@ See [Homebrew Shell Completion](https://docs.brew.sh/Shell-Completion). In zsh, 
 | `awsctx -` | Switch back to the previous profile |
 | `awsctx --clear` | Stop using a profile |
 | `awsctx --help` | Show help |
+| `man awsctx` | Read the manual, if you installed with Homebrew |
 
-Add `-u` before any of these to also unset exported AWS credentials, such as `awsctx -u prod`.
+Add `-u` before a profile, `-` or `--clear` to also unset exported AWS credentials, such as `awsctx -u prod`.
 
 > [!NOTE]
 > Exported credentials such as `AWS_ACCESS_KEY_ID` take precedence over `AWS_PROFILE`, so you could be using a different account than you expect. `awsctx` warns you when they are set. Use `-u` to unset them.
