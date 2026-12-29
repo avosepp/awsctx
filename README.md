@@ -76,6 +76,7 @@ See [Homebrew Shell Completion](https://docs.brew.sh/Shell-Completion). In zsh, 
 | `awsctx <profile>` | Switch to a profile |
 | `awsctx -` | Switch back to the previous profile |
 | `awsctx --clear` | Stop using a profile |
+| `awsctx --current` | Show the current profile |
 | `awsctx --help` | Show help |
 | `awsctx --version` | Show the version |
 | `man awsctx` | Read the manual, if you installed with Homebrew |

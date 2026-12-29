@@ -68,6 +68,21 @@ $ awsctx -u dev
   status=0 profile=[dev] previous=[] keys=[]
 $ awsctx -u --clear
   status=0 profile=[] previous=[dev] keys=[]
+$ awsctx --current
+No profile is set
+  status=1 profile=[] previous=[dev] keys=[]
+$ awsctx -
+stub: aws sso login --profile=dev
+  status=0 profile=[dev] previous=[] keys=[]
+$ awsctx --current
+dev
+  status=0 profile=[dev] previous=[] keys=[]
+$ awsctx --current
+dev
+warning: AWS_ACCESS_KEY_ID is set and overrides profile "dev". Run 'awsctx -u dev' to unset exported credentials.
+  status=0 profile=[dev] previous=[] keys=[K]
+$ awsctx -u --clear
+  status=0 profile=[] previous=[dev] keys=[]
 $ awsctx --nope
 error: unknown option: --nope. Run 'awsctx --help' to see the options.
   status=2 profile=[] previous=[dev] keys=[]
@@ -75,7 +90,7 @@ $ awsctx -x
 error: unknown option: -x. Run 'awsctx --help' to see the options.
   status=2 profile=[] previous=[dev] keys=[]
 $ awsctx --version
-awsctx 1.2.0
+awsctx 1.3.0
   status=0 profile=[] previous=[dev] keys=[]
 $ awsctx --help
 Switch AWS profiles in the current shell
@@ -86,6 +101,7 @@ Usage: awsctx [-u] [<profile> | - | --clear]
   awsctx <profile>  Switch to a profile
   awsctx -          Switch back to the previous profile
   awsctx --clear    Stop using a profile
+  awsctx --current  Show the current profile
 
 Options:
   -u                Also unset exported AWS credentials, which override the profile
@@ -101,6 +117,7 @@ Usage: awsctx [-u] [<profile> | - | --clear]
   awsctx <profile>  Switch to a profile
   awsctx -          Switch back to the previous profile
   awsctx --clear    Stop using a profile
+  awsctx --current  Show the current profile
 
 Options:
   -u                Also unset exported AWS credentials, which override the profile
@@ -123,5 +140,6 @@ prod
 dev
 [awsctx --c]
 --clear
+--current
 [awsctx dev ]
 == files created by profile names: 0

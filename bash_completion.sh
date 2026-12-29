@@ -9,7 +9,7 @@ _awsctx_completion() {
       [[ $profile == "$cur"* ]] && COMPREPLY+=("$(printf '%q' "$profile")")
     done < <(aws configure list-profiles)
     if [[ $COMP_CWORD -eq 1 && $cur == -* ]]; then
-      for flag in -u --clear --help --version; do
+      for flag in -u --clear --current --help --version; do
         [[ $flag == "$cur"* ]] && COMPREPLY+=("$flag")
       done
     fi

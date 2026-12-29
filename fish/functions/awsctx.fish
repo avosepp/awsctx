@@ -9,6 +9,7 @@ function awsctx --description 'Switch AWS profiles in the current shell'
             '  awsctx <profile>  Switch to a profile' \
             '  awsctx -          Switch back to the previous profile' \
             '  awsctx --clear    Stop using a profile' \
+            '  awsctx --current  Show the current profile' \
             '' \
             'Options:' \
             '  -u                Also unset exported AWS credentials, which override the profile' \
@@ -17,7 +18,7 @@ function awsctx --description 'Switch AWS profiles in the current shell'
         return 0
     end
     if test "$argv[1]" = --version
-        echo 'awsctx 1.2.0'
+        echo 'awsctx 1.3.0'
         return 0
     end
     set -l unset_creds
@@ -27,9 +28,18 @@ function awsctx --description 'Switch AWS profiles in the current shell'
     end
     set -l profile $argv[1]
     set -l previous $AWS_PROFILE
+    set -l show_current
 
     if test "$profile" = --clear
         set profile
+    else if test "$profile" = --current
+        if test -z "$AWS_PROFILE"
+            echo 'No profile is set' >&2
+            return 1
+        end
+        set show_current 1
+        set profile $AWS_PROFILE
+        printf '%s\n' "$AWS_PROFILE"
     else if test "$profile" = -
         # Switch back to the previous profile
         if test -z "$OLD_AWS_PROFILE"
@@ -83,8 +93,8 @@ function awsctx --description 'Switch AWS profiles in the current shell'
         end
     end
 
-    # Nothing to verify after --clear
-    if test -z "$AWS_PROFILE"
+    # Nothing to verify after --clear or --current
+    if test -z "$AWS_PROFILE" -o -n "$show_current"
         return 0
     end
 

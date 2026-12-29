@@ -10,6 +10,7 @@ function awsctx {
         '  awsctx <profile>  Switch to a profile' \
         '  awsctx -          Switch back to the previous profile' \
         '  awsctx --clear    Stop using a profile' \
+        '  awsctx --current  Show the current profile' \
         '' \
         'Options:' \
         '  -u                Also unset exported AWS credentials, which override the profile' \
@@ -18,7 +19,7 @@ function awsctx {
       return 0
     fi
     if [[ $1 = '--version' ]]; then
-      echo 'awsctx 1.2.0'
+      echo 'awsctx 1.3.0'
       return 0
     fi
     local unset_creds=''
@@ -30,6 +31,12 @@ function awsctx {
     local aws_profile_swap=$AWS_PROFILE
     if [[ $profile = '--clear' ]]; then
       unset AWS_PROFILE
+    elif [[ $profile = '--current' ]]; then
+      if [[ -z $AWS_PROFILE ]]; then
+        >&2 echo 'No profile is set'
+        return 1
+      fi
+      printf '%s\n' "$AWS_PROFILE"
     # Support for 'awsctx -' to switch back to previous
     elif [[ $profile = '-' ]]; then
       if [[ -z $OLD_AWS_PROFILE ]]; then
@@ -79,8 +86,8 @@ function awsctx {
         >&2 printf "\033[33mwarning\033[0m: AWS_ACCESS_KEY_ID is set and overrides profile \"%s\". Run 'awsctx -u %s' to unset exported credentials.\n" "$AWS_PROFILE" "$AWS_PROFILE"
       fi
     fi
-    # Nothing to verify after --clear
-    if [[ -z $AWS_PROFILE ]]; then
+    # Nothing to verify after --clear or --current
+    if [[ -z $AWS_PROFILE || $profile = '--current' ]]; then
       return 0
     fi
     # verify, returning non-zero if the credentials do not work
