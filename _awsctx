@@ -1,11 +1,11 @@
 #compdef awsctx
 
 _awsctx() {
-  if [[ $CURRENT -eq 2 ]]; then
+  if [[ $CURRENT -eq 2 || ( $CURRENT -eq 3 && $words[2] == -u ) ]]; then
     local -a profiles
     profiles=($(aws configure list-profiles))
     _describe 'profile' profiles
   fi
 }
 
-compdef _awsctx awsctx
+_awsctx "$@"
