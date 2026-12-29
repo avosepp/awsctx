@@ -12,7 +12,12 @@ function awsctx --description 'Switch AWS profiles in the current shell'
             '' \
             'Options:' \
             '  -u                Also unset exported AWS credentials, which override the profile' \
-            '  -h, --help        Show this help'
+            '  -h, --help        Show this help' \
+            '  --version         Show the version'
+        return 0
+    end
+    if test "$argv[1]" = --version
+        echo 'awsctx 1.2.0'
         return 0
     end
     set -l unset_creds
@@ -45,6 +50,10 @@ function awsctx --description 'Switch AWS profiles in the current shell'
             end
         end
         if not contains -- "$profile" (aws configure list-profiles)
+            if string match -q -- '-*' "$profile"
+                printf '\e[31merror\e[0m: unknown option: %s. Run \'awsctx --help\' to see the options.\n' "$profile" >&2
+                return 2
+            end
             printf '\e[31merror\e[0m: failed to switch context: no profile exists with the name: "%s"\n' "$profile" >&2
             return 2
         end
@@ -85,10 +94,10 @@ function awsctx --description 'Switch AWS profiles in the current shell'
     # Signing in only helps if the profile uses SSO and exported credentials do not override it
     if test -z "$AWS_ACCESS_KEY_ID"
         and begin
-            aws configure get sso_session --profile "$AWS_PROFILE" >/dev/null 2>&1
-            or aws configure get sso_start_url --profile "$AWS_PROFILE" >/dev/null 2>&1
+            aws configure get sso_session --profile="$AWS_PROFILE" >/dev/null 2>&1
+            or aws configure get sso_start_url --profile="$AWS_PROFILE" >/dev/null 2>&1
         end
-        aws sso login --profile "$AWS_PROFILE"
+        aws sso login --profile="$AWS_PROFILE"
     else
         printf '%s\n' $sts_error >&2
         return 1

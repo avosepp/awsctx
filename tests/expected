@@ -36,14 +36,17 @@ $ awsctx --clear
 $ awsctx -
   status=0 profile=[dev] previous=[] keys=[]
 $ awsctx prod
-stub: aws sso login --profile prod
+stub: aws sso login --profile=prod
   status=0 profile=[prod] previous=[dev] keys=[]
 $ awsctx dev
-stub: aws sso login --profile dev
+stub: aws sso login --profile=dev
   status=0 profile=[dev] previous=[prod] keys=[]
+$ awsctx -dash
+stub: aws sso login --profile=-dash
+  status=0 profile=[-dash] previous=[dev] keys=[]
 $ awsctx prod
-stub: aws sso login --profile prod
-  status=1 profile=[prod] previous=[dev] keys=[]
+stub: aws sso login --profile=prod
+  status=1 profile=[prod] previous=[-dash] keys=[]
 $ awsctx keys
 aws: [ERROR]: Stub credentials error
   status=1 profile=[keys] previous=[prod] keys=[]
@@ -65,6 +68,15 @@ $ awsctx -u dev
   status=0 profile=[dev] previous=[] keys=[]
 $ awsctx -u --clear
   status=0 profile=[] previous=[dev] keys=[]
+$ awsctx --nope
+error: unknown option: --nope. Run 'awsctx --help' to see the options.
+  status=2 profile=[] previous=[dev] keys=[]
+$ awsctx -x
+error: unknown option: -x. Run 'awsctx --help' to see the options.
+  status=2 profile=[] previous=[dev] keys=[]
+$ awsctx --version
+awsctx 1.2.0
+  status=0 profile=[] previous=[dev] keys=[]
 $ awsctx --help
 Switch AWS profiles in the current shell
 
@@ -78,6 +90,7 @@ Usage: awsctx [-u] [<profile> | - | --clear]
 Options:
   -u                Also unset exported AWS credentials, which override the profile
   -h, --help        Show this help
+  --version         Show the version
   status=0 profile=[] previous=[dev] keys=[]
 $ awsctx -h
 Switch AWS profiles in the current shell
@@ -92,6 +105,7 @@ Usage: awsctx [-u] [<profile> | - | --clear]
 Options:
   -u                Also unset exported AWS credentials, which override the profile
   -h, --help        Show this help
+  --version         Show the version
   status=0 profile=[] previous=[dev] keys=[]
 == completion
 [awsctx ]

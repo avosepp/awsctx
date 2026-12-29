@@ -8,6 +8,8 @@ awsctx \- switch AWS profiles in the current shell
 .BR \- " | " \-\-clear ]
 .br
 .B awsctx \-\-help
+.br
+.B awsctx \-\-version
 .SH DESCRIPTION
 .B awsctx
 sets
@@ -59,6 +61,9 @@ Put it before the other arguments.
 .TP
 .BR \-h ", " \-\-help
 Show a summary of the options.
+.TP
+.B \-\-version
+Show the version.
 .SH EXIT STATUS
 .TP
 .B 0
@@ -66,7 +71,7 @@ The profile was switched and its credentials work, or it was cleared.
 .TP
 .B 2
 The profile was not changed.
-It does not exist, none was selected, there is no previous profile, or
+The profile or option does not exist, no profile was selected, there is no previous profile, or
 .BR fzf (1)
 is not installed.
 .TP

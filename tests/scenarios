@@ -28,6 +28,7 @@ awsctx -
 stub on sts-fails
 awsctx prod
 awsctx dev
+awsctx -dash
 # A failed login fails the command
 stub on login-fails
 awsctx prod
@@ -51,6 +52,10 @@ awsctx --clear
 awsctx -u dev
 export AWS_ACCESS_KEY_ID=K
 awsctx -u --clear
-# Help
+# Unknown options
+awsctx --nope
+awsctx -x
+# Help and version
+awsctx --version
 awsctx --help
 awsctx -h

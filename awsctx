@@ -13,7 +13,12 @@ function awsctx {
         '' \
         'Options:' \
         '  -u                Also unset exported AWS credentials, which override the profile' \
-        '  -h, --help        Show this help'
+        '  -h, --help        Show this help' \
+        '  --version         Show the version'
+      return 0
+    fi
+    if [[ $1 = '--version' ]]; then
+      echo 'awsctx 1.2.0'
       return 0
     fi
     local unset_creds=''
@@ -53,6 +58,10 @@ function awsctx {
       # If user provided a profile in argument, check if profile is valid and then configure aws profile
       # Not a pipe, because grep stops at the first match and the AWS CLI could then fail with a broken pipe
       if ! grep -F -q -x -- "$profile" <<< "$(aws configure list-profiles)"; then
+        if [[ $profile = -* ]]; then
+          >&2 printf "\033[31merror\033[0m: unknown option: %s. Run 'awsctx --help' to see the options.\n" "$profile"
+          return 2
+        fi
         >&2 printf '\033[31merror\033[0m: failed to switch context: no profile exists with the name: "%s"\n' "$profile"
         return 2
       fi
@@ -79,10 +88,10 @@ function awsctx {
     sts_error=$(aws sts get-caller-identity 2>&1 >/dev/null) && return 0
     # Signing in only helps if the profile uses SSO and exported credentials do not override it
     if [[ -z $AWS_ACCESS_KEY_ID ]] && {
-      aws configure get sso_session --profile "$AWS_PROFILE" >/dev/null 2>&1 ||
-      aws configure get sso_start_url --profile "$AWS_PROFILE" >/dev/null 2>&1
+      aws configure get sso_session --profile="$AWS_PROFILE" >/dev/null 2>&1 ||
+      aws configure get sso_start_url --profile="$AWS_PROFILE" >/dev/null 2>&1
     }; then
-      aws sso login --profile "$AWS_PROFILE"
+      aws sso login --profile="$AWS_PROFILE"
     else
       >&2 printf '%s\n' "$sts_error"
       return 1

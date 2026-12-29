@@ -12,6 +12,7 @@ _awsctx() {
         '-u:Also unset exported AWS credentials'
         '--clear:Stop using a profile'
         '--help:Show help'
+        '--version:Show the version'
       )
       _describe -o 'option' flags
     fi
