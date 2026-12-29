@@ -14,6 +14,10 @@
 [How it works](#how-it-works) ·
 [Without Homebrew](#without-homebrew)
 
+<img src="demo/demo.gif" width="800" alt="Picking an AWS profile from a list, switching to another, switching back, and an unknown profile being rejected">
+
+<sub>The prompt here is set up to show the current profile. <code>awsctx</code> itself stays quiet unless something needs your attention.</sub>
+
 </div>
 
 ---
