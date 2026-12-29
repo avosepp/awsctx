@@ -77,6 +77,7 @@ See [Homebrew Shell Completion](https://docs.brew.sh/Shell-Completion). In zsh, 
 | `awsctx -` | Switch back to the previous profile |
 | `awsctx --clear` | Stop using a profile |
 | `awsctx --help` | Show help |
+| `awsctx --version` | Show the version |
 | `man awsctx` | Read the manual, if you installed with Homebrew |
 
 Add `-u` before a profile, `-` or `--clear` to also unset exported AWS credentials, such as `awsctx -u prod`.

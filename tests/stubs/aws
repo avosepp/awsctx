@@ -1,12 +1,24 @@
 #!/bin/sh
 # Stand-in for the AWS CLI. Files in $STUB_STATE decide what fails
+profile=$AWS_PROFILE
+previous=
+for arg in "$@"; do
+  if [ "$previous" = --profile ]; then
+    # The real CLI reads a name that starts with a dash as another option
+    case "$arg" in -*) echo "aws: [ERROR]: argument --profile: expected one argument" >&2; exit 252 ;; esac
+    profile=$arg
+  fi
+  case "$arg" in --profile=*) profile=${arg#--profile=} ;; esac
+  previous=$arg
+done
+
 case "$1 $2" in
   "configure list-profiles")
     printf '%s\n' dev prod keys 'my profile' 'a:b' -dash '$(touch pwned)' '`touch pwned`'
     ;;
   "configure get")
     # Every profile uses SSO except 'keys'. 'dev' uses the older sso_start_url setting
-    case "$3 $5" in
+    case "$3 $profile" in
       "sso_start_url dev") echo https://example.com/start ;;
       "sso_session dev" | *" keys" | sso_start_url*) exit 1 ;;
       *) echo example ;;
