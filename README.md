@@ -1,6 +1,6 @@
 # awsctx
 
-Switch AWS profiles in your current shell. Works in zsh and bash.
+Switch AWS profiles in your current shell. Works in zsh, bash and fish.
 
 ## Usage
 
@@ -22,9 +22,30 @@ Exported credentials such as `AWS_ACCESS_KEY_ID` take precedence over `AWS_PROFI
 
 ## Install
 
-`awsctx` is a shell function, so it has to be sourced rather than run.
+### Homebrew
 
-### zsh
+```bash
+brew install avosepp/tap/awsctx
+```
+
+**zsh and bash:** `awsctx` is a shell function, so your shell has to load it. Add this to `~/.zshrc` or `~/.bashrc`:
+
+```bash
+source "$(brew --prefix)/opt/awsctx/share/awsctx/awsctx.sh"
+```
+
+**fish:** nothing to add if you installed fish with Homebrew. Otherwise, add this to `~/.config/fish/config.fish`:
+
+```fish
+set -p fish_function_path (brew --prefix)/share/fish/vendor_functions.d
+set -p fish_complete_path (brew --prefix)/share/fish/vendor_completions.d
+```
+
+If tab completion does not work in zsh or bash, see [Homebrew Shell Completion](https://docs.brew.sh/Shell-Completion). In zsh, `brew shellenv` has to run before `compinit` or Oh My Zsh.
+
+### Without Homebrew
+
+#### zsh
 
 ```zsh
 mkdir -p ~/.zsh/completions
@@ -40,7 +61,7 @@ autoload -Uz compinit && compinit
 source ~/.zsh/awsctx.zsh
 ```
 
-### bash
+#### bash
 
 ```bash
 mkdir -p ~/.bash
@@ -54,6 +75,16 @@ Add this to `~/.bashrc`:
 source ~/.bash/awsctx.sh
 source ~/.bash/awsctx_completion.sh
 ```
+
+#### fish
+
+```fish
+mkdir -p ~/.config/fish/functions ~/.config/fish/completions
+curl -fsSL https://raw.githubusercontent.com/avosepp/awsctx/main/fish/functions/awsctx.fish -o ~/.config/fish/functions/awsctx.fish
+curl -fsSL https://raw.githubusercontent.com/avosepp/awsctx/main/fish/completions/awsctx.fish -o ~/.config/fish/completions/awsctx.fish
+```
+
+fish loads both files automatically.
 
 ## License
 
