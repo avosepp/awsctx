@@ -31,12 +31,12 @@ build() {
 }
 quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\"'\"'/g")"; }
 
-# Print the names offered for: awsctx <Tab>, awsctx p<Tab>, awsctx -u d<Tab>, awsctx --c<Tab>, awsctx --s<Tab>, awsctx dev <Tab>
+# Print the names offered for: awsctx <Tab>, awsctx p<Tab>, awsctx -u d<Tab>, awsctx --c<Tab>, awsctx --ss<Tab>, awsctx dev <Tab>
 completions() {
   case "$1" in
     fish)
       "$2" -c 'source $ROOT/fish/functions/awsctx.fish; source $ROOT/fish/completions/awsctx.fish
-        for l in "awsctx " "awsctx p" "awsctx -u d" "awsctx --c" "awsctx --s" "awsctx dev "
+        for l in "awsctx " "awsctx p" "awsctx -u d" "awsctx --c" "awsctx --ss" "awsctx dev "
           echo "[$l]"; complete -C "$l" | string replace -r "\t.*" ""
         end'
       ;;
@@ -44,7 +44,7 @@ completions() {
       "$2" -c 'source "$ROOT/bash_completion.sh"
         t() { COMP_WORDS=("$@"); COMP_CWORD=$(($# - 1)); COMPREPLY=(); _awsctx_completion; echo "[$*]"
           for r in ${COMPREPLY[@]+"${COMPREPLY[@]}"}; do eval "printf \"%s\\n\" $r"; done; }
-        t awsctx ""; t awsctx p; t awsctx -u d; t awsctx --c; t awsctx --s; t awsctx dev ""'
+        t awsctx ""; t awsctx p; t awsctx -u d; t awsctx --c; t awsctx --ss; t awsctx dev ""'
       ;;
     zsh)
       # Load it the way compinit does, and match the way zsh would
@@ -54,7 +54,7 @@ completions() {
           for item in "${list[@]}"; do item=${item//\\:/$'"'\\\\x01'"'}; item=${item%%:*}; item=${item//$'"'\\\\x01'"'/:}
             [[ $item == "$PREFIX"* ]] && print -r -- "$item"; done }
         t() { words=("$@"); CURRENT=$#; PREFIX=${@[-1]}; print -r -- "[$*]"; _awsctx }
-        t awsctx ""; t awsctx p; t awsctx -u d; t awsctx --c; t awsctx --s; t awsctx dev ""'
+        t awsctx ""; t awsctx p; t awsctx -u d; t awsctx --c; t awsctx --ss; t awsctx dev ""'
       ;;
   esac
 }

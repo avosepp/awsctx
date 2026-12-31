@@ -170,7 +170,7 @@ dev
 [awsctx --c]
 --clear
 --current
-[awsctx --s]
+[awsctx --ss]
 --sso-login
 [awsctx dev ]
 == files created by profile names: 0
