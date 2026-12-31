@@ -1,4 +1,4 @@
-.TH AWSCTX 1 "2026-12-29" "awsctx" "User Commands"
+.TH AWSCTX 1 "2026-12-31" "awsctx" "User Commands"
 .SH NAME
 awsctx \- switch AWS profiles in the current shell
 .SH SYNOPSIS
@@ -8,6 +8,10 @@ awsctx \- switch AWS profiles in the current shell
 .BR \- " | " \-\-clear ]
 .br
 .B awsctx \-\-current
+.br
+.B awsctx
+.RB [ \-u ]
+.B \-\-sso\-login
 .br
 .B awsctx \-\-help
 .br
@@ -57,6 +61,15 @@ goes back to it.
 Print the name of the current profile, without checking its credentials.
 If no profile is set, the exit status is 1.
 .TP
+.B \-\-sso\-login
+Run
+.B aws sso login
+for the current profile, without checking its credentials first.
+Use this when the SSO session has expired but
+.B awsctx
+does not sign in, because the AWS CLI still has working credentials cached for the profile.
+If no profile is set or the profile does not use SSO, the exit status is 1.
+.TP
 .B \-u
 Also unset
 .BR AWS_ACCESS_KEY_ID ,
@@ -73,7 +86,7 @@ Show the version.
 .SH EXIT STATUS
 .TP
 .B 0
-The profile was switched and its credentials work, or it was cleared or shown.
+The profile was switched and its credentials work, or it was cleared or shown, or signing in worked.
 .TP
 .B 2
 The profile was not changed.
@@ -82,7 +95,7 @@ The profile or option does not exist, no profile was selected, there is no previ
 is not installed.
 .TP
 .B other
-The profile was switched, but its credentials do not work or signing in failed.
+The profile was switched, but its credentials do not work, or signing in failed.
 .SH ENVIRONMENT
 .TP
 .B AWS_PROFILE

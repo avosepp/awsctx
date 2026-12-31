@@ -83,47 +83,76 @@ warning: AWS_ACCESS_KEY_ID is set and overrides profile "dev". Run 'awsctx -u de
   status=0 profile=[dev] previous=[] keys=[K]
 $ awsctx -u --clear
   status=0 profile=[] previous=[dev] keys=[]
+$ awsctx --sso-login
+No profile is set
+  status=1 profile=[] previous=[dev] keys=[]
+$ awsctx prod
+  status=0 profile=[prod] previous=[] keys=[]
+$ awsctx dev
+  status=0 profile=[dev] previous=[prod] keys=[]
+$ awsctx --sso-login
+stub: aws sso login --profile=dev
+  status=0 profile=[dev] previous=[prod] keys=[]
+$ awsctx --sso-login
+stub: aws sso login --profile=dev
+  status=1 profile=[dev] previous=[prod] keys=[]
+$ awsctx --sso-login
+warning: AWS_ACCESS_KEY_ID is set and overrides profile "dev". Run 'awsctx -u dev' to unset exported credentials.
+stub: aws sso login --profile=dev
+  status=0 profile=[dev] previous=[prod] keys=[K]
+$ awsctx -u --sso-login
+stub: aws sso login --profile=dev
+  status=0 profile=[dev] previous=[prod] keys=[]
+$ awsctx keys
+  status=0 profile=[keys] previous=[dev] keys=[]
+$ awsctx --sso-login
+error: profile "keys" does not use SSO
+  status=1 profile=[keys] previous=[dev] keys=[]
+$ awsctx --clear
+  status=0 profile=[] previous=[keys] keys=[]
 $ awsctx --nope
 error: unknown option: --nope. Run 'awsctx --help' to see the options.
-  status=2 profile=[] previous=[dev] keys=[]
+  status=2 profile=[] previous=[keys] keys=[]
 $ awsctx -x
 error: unknown option: -x. Run 'awsctx --help' to see the options.
-  status=2 profile=[] previous=[dev] keys=[]
+  status=2 profile=[] previous=[keys] keys=[]
 $ awsctx --version
-awsctx 1.3.0
-  status=0 profile=[] previous=[dev] keys=[]
+awsctx 1.4.0
+  status=0 profile=[] previous=[keys] keys=[]
 $ awsctx --help
 Switch AWS profiles in the current shell
 
 Usage: awsctx [-u] [<profile> | - | --clear]
 
-  awsctx            Pick a profile with fzf
-  awsctx <profile>  Switch to a profile
-  awsctx -          Switch back to the previous profile
-  awsctx --clear    Stop using a profile
-  awsctx --current  Show the current profile
+  awsctx              Pick a profile with fzf
+  awsctx <profile>    Switch to a profile
+  awsctx -            Switch back to the previous profile
+  awsctx --clear      Stop using a profile
+  awsctx --current    Show the current profile
+  awsctx --sso-login  Sign in to the current profile again with SSO
 
 Options:
-  -u                Also unset exported AWS credentials, which override the profile
-  -h, --help        Show this help
-  --version         Show the version
-  status=0 profile=[] previous=[dev] keys=[]
+  -u                  Also unset exported AWS credentials, which override the profile
+  -h, --help          Show this help
+  --version           Show the version
+  status=0 profile=[] previous=[keys] keys=[]
 $ awsctx -h
 Switch AWS profiles in the current shell
 
 Usage: awsctx [-u] [<profile> | - | --clear]
 
-  awsctx            Pick a profile with fzf
-  awsctx <profile>  Switch to a profile
-  awsctx -          Switch back to the previous profile
-  awsctx --clear    Stop using a profile
-  awsctx --current  Show the current profile
+  awsctx              Pick a profile with fzf
+  awsctx <profile>    Switch to a profile
+  awsctx -            Switch back to the previous profile
+  awsctx --clear      Stop using a profile
+  awsctx --current    Show the current profile
+  awsctx --sso-login  Sign in to the current profile again with SSO
 
 Options:
-  -u                Also unset exported AWS credentials, which override the profile
-  -h, --help        Show this help
-  --version         Show the version
-  status=0 profile=[] previous=[dev] keys=[]
+  -u                  Also unset exported AWS credentials, which override the profile
+  -h, --help          Show this help
+  --version           Show the version
+  status=0 profile=[] previous=[keys] keys=[]
 == completion
 [awsctx ]
 $(touch pwned)
@@ -141,5 +170,7 @@ dev
 [awsctx --c]
 --clear
 --current
+[awsctx --s]
+--sso-login
 [awsctx dev ]
 == files created by profile names: 0

@@ -77,14 +77,18 @@ See [Homebrew Shell Completion](https://docs.brew.sh/Shell-Completion). In zsh, 
 | `awsctx -` | Switch back to the previous profile |
 | `awsctx --clear` | Stop using a profile |
 | `awsctx --current` | Show the current profile |
+| `awsctx --sso-login` | Sign in to the current profile again with SSO |
 | `awsctx --help` | Show help |
 | `awsctx --version` | Show the version |
 | `man awsctx` | Read the manual, if you installed with Homebrew |
 
-Add `-u` before a profile, `-` or `--clear` to also unset exported AWS credentials, such as `awsctx -u prod`.
+Add `-u` before a profile, `-`, `--clear` or `--sso-login` to also unset exported AWS credentials, such as `awsctx -u prod`.
 
 > [!NOTE]
 > Exported credentials such as `AWS_ACCESS_KEY_ID` take precedence over `AWS_PROFILE`, so you could be using a different account than you expect. `awsctx` warns you when they are set. Use `-u` to unset them.
+
+> [!TIP]
+> If another tool says your SSO session has expired but `awsctx` does not sign you in, run `awsctx --sso-login`. The AWS CLI caches credentials for each profile, and they can keep working after the session expires, so the check still passes.
 
 ## How it works
 

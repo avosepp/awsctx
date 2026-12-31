@@ -61,6 +61,24 @@ export AWS_ACCESS_KEY_ID=K
 awsctx --current
 stub off sts-fails
 awsctx -u --clear
+# Signing in again needs a profile
+awsctx --sso-login
+# It signs in even though the credentials still work, and keeps the previous profile
+awsctx prod
+awsctx dev
+awsctx --sso-login
+# A failed login fails the command
+stub on login-fails
+awsctx --sso-login
+stub off login-fails
+# Exported credentials do not prevent it, and -u removes them
+export AWS_ACCESS_KEY_ID=K
+awsctx --sso-login
+awsctx -u --sso-login
+# Profiles without SSO cannot sign in
+awsctx keys
+awsctx --sso-login
+awsctx --clear
 # Unknown options
 awsctx --nope
 awsctx -x
