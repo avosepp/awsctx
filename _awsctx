@@ -12,6 +12,7 @@ _awsctx() {
         '-u:Also unset exported AWS credentials'
         '--clear:Stop using a profile'
         '--current:Show the current profile'
+        '--sso-login:Sign in to the current profile again with SSO'
         '--help:Show help'
         '--version:Show the version'
       )
